@@ -28,7 +28,7 @@ st.markdown("""
 
 
 # ---------------------------------------------------------------
-# FORMULAS (each one is a small function)
+# FORMULAS
 # qt = QT in milliseconds, rr = RR in seconds, hr = heart rate in bpm
 # ---------------------------------------------------------------
 def fridericia(qt, rr, hr):
@@ -45,6 +45,8 @@ def framingham(qt, rr, hr):
 
 def hodges(qt, rr, hr):
     return qt + 1.75 * (hr - 60)
+
+
 def qtc_color(qtc):
     if qtc > 500:
         return "#d32f2f"   # red
@@ -52,6 +54,7 @@ def qtc_color(qtc):
         return "#1565c0"   # blue
     else:
         return "#2e7d32"   # green
+
 
 FORMULAS = {
     "Fridericia (recommended)": fridericia,
@@ -61,9 +64,9 @@ FORMULAS = {
 }
 
 # Reference alert limits (confirm against your NTP / programme protocol)
-PROLONGED_LIMIT = 450   # ms
-HIGH_RISK_LIMIT = 500   # ms
-BASELINE_RISE_LIMIT = 60  # ms increase from baseline
+PROLONGED_LIMIT = 450       # ms
+HIGH_RISK_LIMIT = 500       # ms
+BASELINE_RISE_LIMIT = 60    # ms increase from baseline
 
 
 # ---------------------------------------------------------------
@@ -106,9 +109,9 @@ with right_col:
     with st.container(border=True):
         st.subheader("📐 ECG Measurement Guide")
         st.image(
-    "ecg_guide.png",
-    caption="Measure QT from the start of Q to the end of T.",
-)
+            "ecg_guide.png",
+            caption="Measure QT from the start of Q to the end of T.",
+        )
         st.info(
             f"* **Heart rate** = 60000 ÷ (RR boxes × {ms_per_box} ms)"
             f"  (at 25 mm/s this equals 1500 ÷ RR boxes)\n"
@@ -133,21 +136,23 @@ if calculate_btn:
     c1, c2, c3 = st.columns(3)
     c1.metric("Heart Rate", f"{round(hr)} bpm")
     c2.metric("Uncorrected QT", f"{round(qt)} ms")
+
     color = qtc_color(main_qtc)
     c3.markdown(
-    f"""
-    <div style="font-size:14px; color:#555;">QTc ({formula_name.split(' ')[0]})</div>
-    <div style="font-size:40px; font-weight:700; color:{color};">{round(main_qtc)} ms</div>
-    """,
-    unsafe_allow_html=True,
-)
+        f"""
+        <div style="font-size:14px; color:#555;">QTc ({formula_name.split(' ')[0]})</div>
+        <div style="font-size:40px; font-weight:700; color:{color};">{round(main_qtc)} ms</div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     # Alert for the main formula
     if main_qtc > HIGH_RISK_LIMIT:
         st.error("⚠️ **High risk:** QTc is above 500 ms (increased risk of Torsades de Pointes). "
                  "Review the regimen urgently as per protocol.")
     elif main_qtc > PROLONGED_LIMIT:
-        st.warning("⚠️ **Prolonged QTc:** above 450 ms. Monitor closely, correct electrolytes "
-                   "and repeat the ECG.")
+        st.info("⚠️ **Prolonged QTc:** above 450 ms. Monitor closely, correct electrolytes "
+                "and repeat the ECG.")
     else:
         st.success("✅ **Within the usual range:** QTc is 450 ms or below.")
 
@@ -169,7 +174,6 @@ if calculate_btn:
         st.caption("At heart rates above 100 or below 50 bpm, Bazett gives less reliable "
                    "results. Fridericia is preferred.")
 
-    # Pattern warnings that often mean a measuring mistake
     if hr > 150 or hr < 30:
         st.warning("The heart rate looks unusual. Please re-check the RR box count and the paper speed.")
 
